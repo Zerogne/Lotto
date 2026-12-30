@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
+import { revalidatePublicPages } from "@/lib/revalidate";
 import { DEFAULT_CODE_DIGITS, codesPerTicketForNewLottery, isLotteryCodeDigits, maxTicketsForCodeDigits } from "@/lib/lotteryCodes";
 
 export async function GET() {
@@ -53,5 +54,6 @@ export async function POST(req: NextRequest) {
     .select()
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidatePublicPages(data.id);
   return NextResponse.json(data, { status: 201 });
 }

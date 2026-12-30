@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
+import { revalidatePublicPages } from "@/lib/revalidate";
 import { DEFAULT_CODE_DIGITS, isLotteryCodeDigits, lotteryCodesPerTicket, maxTicketsForCodeDigits } from "@/lib/lotteryCodes";
 
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -60,6 +61,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     .select()
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidatePublicPages(id);
   return NextResponse.json(data);
 }
 
@@ -71,5 +73,6 @@ export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id:
   await db.from("winners").delete().eq("lottery_id", id);
   const { error } = await db.from("lotteries").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidatePublicPages(id);
   return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,32 +17,16 @@ import {
 
 interface Lottery {
   id: string;
-  car_name: string;
-  ticket_price: number;
+  carName: string;
 }
 
-export default function ManualTicketAdd() {
+export default function ManualTicketAdd({ lotteries }: { lotteries: Lottery[] }) {
   const router = useRouter();
-  const [lotteries, setLotteries] = useState<Lottery[]>([]);
   const [manualPhone, setManualPhone] = useState("");
-  const [manualLotteryId, setManualLotteryId] = useState("");
+  const [manualLotteryId, setManualLotteryId] = useState(lotteries[0]?.id ?? "");
   const [manualQty, setManualQty] = useState("1");
   const [manualLoading, setManualLoading] = useState(false);
   const [manualMsg, setManualMsg] = useState({ text: "", ok: true });
-
-  const fetchLotteries = useCallback(async () => {
-    try {
-      const res = await fetch("/api/lotteries");
-      const json = await res.json();
-      if (!res.ok) return;
-      setLotteries(json);
-      setManualLotteryId((prev) => prev || json[0]?.id || "");
-    } catch {
-      // manual-add form just won't have options
-    }
-  }, []);
-
-  useEffect(() => { fetchLotteries(); }, [fetchLotteries]);
 
   async function handleManualAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -105,7 +89,7 @@ export default function ManualTicketAdd() {
               <SelectContent>
                 {lotteries.map((l) => (
                   <SelectItem key={l.id} value={l.id}>
-                    {l.car_name}
+                    {l.carName}
                   </SelectItem>
                 ))}
               </SelectContent>

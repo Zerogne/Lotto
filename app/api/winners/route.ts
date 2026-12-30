@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
+import { revalidatePublicPages } from "@/lib/revalidate";
 import { isAdminRequest } from "@/lib/adminAuth";
 
 export async function GET() {
@@ -91,5 +92,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: lotteryUpdateError.message }, { status: 500 });
   }
 
+  revalidatePublicPages(lotteryId);
   return NextResponse.json(winner, { status: 201 });
 }

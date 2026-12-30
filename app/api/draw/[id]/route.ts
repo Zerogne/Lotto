@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 export async function POST(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,5 +40,6 @@ export async function POST(_: NextRequest, { params }: { params: Promise<{ id: s
 
   await db.from("lotteries").update({ status: "ended" }).eq("id", id);
 
+  revalidatePublicPages(id);
   return NextResponse.json(winnerRecord);
 }

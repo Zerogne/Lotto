@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
+import { fetchAllPages } from "@/lib/db";
 import { isAdminRequest } from "@/lib/adminAuth";
 import { sendSMS } from "@/lib/sms";
 import { DEFAULT_CODE_DIGITS, generateUniqueCodes, isLotteryCodeDigits, lotteryCodesPerTicket, maxTicketsForCodeDigits } from "@/lib/lotteryCodes";
@@ -32,24 +33,13 @@ function isUniqueViolation(error: unknown): boolean {
   return msg.includes("duplicate key") || msg.includes("tickets_pkey");
 }
 
-const SUPABASE_PAGE_SIZE = 1000; // PostgREST caps unbounded selects at 1000 rows
-
 async function fetchExistingCodes(db: Db, lotteryId: string): Promise<Set<string>> {
-  const codes = new Set<string>();
-  let from = 0;
-  for (;;) {
-    const { data, error } = await db
-      .from("tickets")
-      .select("code")
-      .eq("lottery_id", lotteryId)
-      .order("code", { ascending: true })
-      .range(from, from + SUPABASE_PAGE_SIZE - 1);
-    if (error) throw new Error(error.message);
-    for (const row of data ?? []) codes.add((row as { code: string }).code);
-    if (!data || data.length < SUPABASE_PAGE_SIZE) break;
-    from += SUPABASE_PAGE_SIZE;
-  }
-  return codes;
+  const rows = await fetchAllPages<{ code: string }>((options) => db
+    .from("tickets")
+    .select("code", options)
+    .eq("lottery_id", lotteryId)
+    .order("code", { ascending: true }));
+  return new Set(rows.map((row) => row.code));
 }
 
 export async function POST(req: NextRequest) {

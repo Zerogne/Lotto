@@ -9,8 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const lotteryId = req.nextUrl.searchParams.get("lotteryId");
 
-  const [lotteries, allTickets] = await Promise.all([getLotteries(), getTickets()]);
-  const tickets = lotteryId ? allTickets.filter((t) => t.lotteryId === lotteryId) : allTickets;
+  const [lotteries, tickets] = await Promise.all([getLotteries(), getTickets(lotteryId ?? undefined)]);
   const lotteryById = new Map(lotteries.map((l) => [l.id, l]));
   const lottery = lotteryId ? lotteries.find((l) => l.id === lotteryId) : undefined;
 

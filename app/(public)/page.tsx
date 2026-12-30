@@ -3,7 +3,8 @@ import { getActiveLotteries } from "@/lib/db";
 import HomeLotteryCard from "@/components/public/HomeLotteryCard";
 import TicketCheckSection from "@/components/public/TicketCheckSection";
 
-export const dynamic = "force-dynamic";
+// Served from cache and refreshed in the background at most once a minute.
+export const revalidate = 60;
 
 export default async function LandingPage() {
   const activeLotteries = await getActiveLotteries();

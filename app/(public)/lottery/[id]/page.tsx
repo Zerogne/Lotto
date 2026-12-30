@@ -6,7 +6,13 @@ import CountdownTimer from "@/components/public/CountdownTimer";
 import LotteryImageGallery from "@/components/public/LotteryImageGallery";
 import { ChevronLeft, Ticket, Trophy, CalendarDays } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+// Served from cache and refreshed in the background at most once a minute.
+export const revalidate = 60;
+
+// Nothing is built ahead of time; each page is cached on its first visit.
+export function generateStaticParams() {
+  return [];
+}
 
 export default async function LotteryDetailPage({
   params,

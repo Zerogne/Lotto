@@ -40,7 +40,7 @@ export default async function TicketsPage({
 
       <div className="flex flex-col lg:flex-row gap-4 mb-6 items-stretch">
         <div className="lg:w-[420px] shrink-0">
-          <ManualTicketAdd />
+          <ManualTicketAdd lotteries={lotteries.map((l) => ({ id: l.id, carName: l.carName }))} />
         </div>
 
         {/* Summary by lottery */}

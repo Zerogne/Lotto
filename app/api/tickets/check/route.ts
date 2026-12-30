@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
+import { fetchAllPages } from "@/lib/db";
+
+interface TicketRow {
+  code: string;
+  phone: string;
+  lottery_id: string;
+  lottery_name: string;
+  purchase_date: string;
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -11,12 +20,28 @@ export async function GET(req: NextRequest) {
   }
 
   const db = createAdminClient();
-  let q = db.from("tickets").select("code, phone, lottery_id, lottery_name, purchase_date").eq("phone", phone);
-  if (lotteryId) q = q.eq("lottery_id", lotteryId);
-  const { data, error } = await q;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  let rows: TicketRow[];
+  try {
+    rows = await fetchAllPages<TicketRow>((options) => {
+      let q = db
+        .from("tickets")
+        .select("code, phone, lottery_id, lottery_name, purchase_date", options)
+        .eq("phone", phone);
+      if (lotteryId) q = q.eq("lottery_id", lotteryId);
+      // (lottery_id, code) breaks created_at ties so pages never skip or repeat rows.
+      return q
+        .order("created_at", { ascending: true })
+        .order("lottery_id", { ascending: true })
+        .order("code", { ascending: true });
+    });
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Failed to fetch tickets" },
+      { status: 500 }
+    );
+  }
 
-  const tickets = (data ?? []).map((r) => ({
+  const tickets = rows.map((r) => ({
     code: r.code,
     phone: r.phone,
     lotteryId: r.lottery_id,
